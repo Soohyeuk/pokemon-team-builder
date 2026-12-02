@@ -34,8 +34,8 @@ def team_cards(team, slot):
             html.Button([
                 html.Span(f'SLOT {i+1}' + (' · SELECTED' if slot == i else ''), className='slot-label'),
                 html.Strong(row['Name'] if row else 'Open slot'),
-                html.Span(' / '.join(row['types']) if row else 'Choose your next member', className='slot-types'),
-                html.Small(f'SPD {row["Speed"]}   DEF {row["Defense"]}   SP.DEF {row["Sp. Def"]}' if row else '+', className='slot-stats'),
+                html.Span(' / '.join(row['types']) if row else 'Select to add a Pokémon', className='slot-types'),
+                html.Small(f'SPD {row["Speed"]}   DEF {row["Defense"]}   SP.DEF {row["Sp. Def"]}' if row else '', className='slot-stats'),
             ], id={'kind': 'slot', 'index': i}, n_clicks=0, className='slot-main', **{'aria-pressed': str(slot == i).lower()}),
             html.Button('Remove', id={'kind': 'remove', 'index': i}, n_clicks=0, className='remove', disabled=entry is None,
                         **{'aria-label': f'Remove {row["Name"]}' if row else f'Empty slot {i+1}'}),
@@ -48,8 +48,7 @@ def preview_details(team, slot, candidate):
     target = f'Replace {old["Name"]} in slot {slot+1}' if old else f'Fill open slot {slot+1}'
     if not candidate:
         return [html.Div(target, className='target-label'), html.Div([
-            html.Span('＋', className='empty-icon'), html.H3('Who fits this team?'),
-            html.P('Select a point or search a name. You’ll see the matchup tradeoffs here before changing your team.')], className='empty-preview')], True, 'Apply change'
+            html.P(f'Select a candidate to preview changes to slot {slot+1}.')], className='empty-preview')], True, 'Apply change'
     try:
         proposed = propose(team, slot, candidate)
     except ValueError as error:
@@ -63,14 +62,14 @@ def preview_details(team, slot, candidate):
                     for k in ['HP', 'Speed', 'Defense', 'Sp. Def']]),
     ], className='comparison-table')
     change_table = html.Table([
-        html.Thead(html.Tr([html.Th('Attack type'), html.Th('Weak'), html.Th('Resist'), html.Th('Immune')])),
+        html.Thead(html.Tr([html.Th('Attack type'), html.Th('Weak members'), html.Th('Resistant members'), html.Th('Immune members')])),
         html.Tbody([html.Tr([html.Th(t)] + [html.Td(f'{before[t][key]} → {after[t][key]}', className=('improved' if (delta[t][key] < 0 if key == 'weak' else delta[t][key] > 0) else 'worsened') if delta[t][key] else '') for key in ['weak', 'resist', 'immune']]) for t in changes]),
     ], className='comparison-table')
     return [html.Div(target, className='target-label'), html.H3(row['Name'], className='candidate-name'),
             html.P(' / '.join(row['types']) + f' · Generation {row["Generation"]}', className='candidate-meta'),
-            stats, html.H4('Team matchup changes'), html.P('Current → proposed member counts', className='small-note'),
+            stats, html.H4('How this changes your team'), html.P('Before → After: number of team members, not damage multipliers.', className='small-note'), html.P('Weak: takes extra damage. Resistant: takes reduced damage. Immune: takes no damage.', className='small-note'),
             change_table if changes else html.P('No type-matchup changes. Compare the base-stat tradeoffs.'),
-            html.P('Adding a member changes counts because the team is larger.' if old is None else 'A lower weakness count can come with losses elsewhere. Compare every changed type.', className='small-note')], False, 'Replace member' if old else 'Add to team'
+            html.P('Adding a member changes counts because the team is larger.' if old is None else 'Only changed attack types are listed.', className='small-note')], False, 'Replace member' if old else 'Add to team'
 
 
 def register(app):

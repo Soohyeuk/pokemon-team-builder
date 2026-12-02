@@ -668,3 +668,33 @@ main,section,.panel,.field,.explorer-grid>*,.hero>div {
     font-size:12px;
   }
 }
+
+/* Compact academic dashboard: title, controls, and charts. */
+header.page-heading {
+  height: auto;
+  display: block;
+  padding: 26px 0 20px;
+  margin-bottom: 24px;
+}
+.page-heading h1 { font-size: 30px; letter-spacing: -.6px; margin: 0 0 10px; }
+.page-heading p { font-size: 15px; color: var(--muted); margin: 5px 0; }
+.page-heading .data-note { font-size: 13px; }
+.panel { border-radius: 4px; padding: 20px; }
+.team-card { border-radius: 4px; min-height: 145px; }
+.team-card.active { box-shadow: none; }
+.pill { background: transparent; padding: 0; border-radius: 0; font-weight: 400; }
+.empty-preview { padding: 24px 0; text-align: left; }
+.target-label { background: transparent; border-left: 0; padding: 0; color: var(--muted); }
+.preview-panel { border: 0; border-left: 1px solid var(--line); border-radius: 0; background: transparent; }
+.candidate-name { font-size: 23px; }
+.preview-panel .comparison-table { table-layout: fixed; }
+.preview-panel .comparison-table th { white-space: normal; overflow-wrap: anywhere; }
+.guide { background: transparent; border-radius: 4px; }
+footer { margin-top: 20px; }
+@media(max-width:1100px) {
+  .preview-panel { border-left: 0; border-top: 1px solid var(--line); }
+}
+@media(max-width:650px) {
+  .page-heading h1 { font-size: 27px; }
+  .panel { padding: 14px; }
+}

@@ -12,24 +12,19 @@ def layout():
     return html.Main([
         dcc.Store(id='state', storage_type='local', data={'team': EXAMPLE_TEAM, 'slot': 5, 'preview': None}),
         html.Header([
-            html.Div([html.Span('◉', className='brand-mark'), html.Span('POKÉMON EXPLORER', className='brand')]),
-            html.Span('TEAM BUILDER / GEN 1–6 DATA', className='edition'),
-        ]),
+            html.H1('Pokémon Team Builder'),
+            html.P('Select a team slot, then choose a Pokémon to compare.'),
+            html.P('800 entries · Generations 1–6 · Information Visualization', className='data-note'),
+        ], className='page-heading'),
         html.Section([
-            html.Div([html.P('INTERACTIVE TEAM EXPLORER', className='eyebrow'),
-                      html.H1('Pokémon Team Builder'),
-                      html.P('Explore shared weaknesses, compare candidates, and preview your next move.', className='lead')]),
-            html.Div([html.Strong('800'), html.Span('entries to explore'), html.Small('18 attacking types · 6 team slots')], className='hero-stat'),
-        ], className='hero'),
-        html.Section([
-            html.Div([html.Div([html.H2('Your team'), html.P('Select a slot to fill or replace. Changes stay in preview until you apply them.')]),
+            html.Div([html.Div([html.H2('Your team')]),
                       html.Div([html.Button('Load example', id='example'), html.Button('Clear team', id='clear-team', className='quiet')], className='actions')], className='section-head'),
             html.Div(id='team-slots', className='team-grid'),
             html.Div(id='message', role='status', **{'aria-live': 'polite'}, className='message'),
         ], className='team-section'),
         html.Section([
-            html.Div([html.Div([html.P('READ THE TEAM', className='eyebrow'), html.H2('Defensive matchup map'),
-                               html.P('Incoming attack types run across the columns. Click a cell to focus candidate exploration.')]),
+            html.Div([html.Div([html.H2('Team weaknesses and resistances'),
+                               html.P('Columns are incoming attack types. Click a cell to focus the candidate chart on that type.')]),
                       html.Span(id='team-count', className='pill')], className='section-head'),
             html.Div([html.Span([html.I(style={'background': color}), LABELS[value] + (' immune' if value == 0 else '')]) for value, color in COLORS.items()], className='legend'),
             html.Div(dcc.Graph(id='team-map', config=CONFIG), className='map-scroll'),
@@ -37,8 +32,8 @@ def layout():
             html.P('Summary counts are members, not damage multipliers. Resistance excludes immunity.', className='small-note'),
         ], className='panel map-panel'),
         html.Section([
-            html.Div([html.P('FIND THE NEXT MEMBER', className='eyebrow'), html.H2('Explore candidates'),
-                      html.P('Compare Speed with the sum of both defenses. This is a stat comparison, not a battle-performance score.')]),
+            html.Div([html.H2('Candidates'),
+                      html.P('Speed vs. Defense + Special Defense. Hover for stats; select a point to compare.')]),
             html.Div([
                 field('Type (either)', dcc.Dropdown(id='filter-type', options=[{'label': t, 'value': t} for t in TYPES], placeholder='All types')),
                 field('Generation', dcc.Dropdown(id='filter-generation', options=[{'label': f'Generation {g}', 'value': g} for g in range(1, 7)], placeholder='All generations')),
@@ -58,7 +53,7 @@ def layout():
                     html.P('Already-selected team entries are excluded. Alternate forms are separate entries.', className='small-note'),
                 ], className='panel candidate-panel'),
                 html.Aside([
-                    html.Div([html.P('TRY BEFORE YOU COMMIT', className='eyebrow'), html.H2('Candidate preview')]),
+                    html.H2('Candidate preview'),
                     html.Div(id='preview-details'),
                     html.Div([html.Button('Apply change', id='apply', className='primary', disabled=True),
                               html.Button('Cancel preview', id='cancel')], className='actions preview-actions'),
@@ -66,11 +61,11 @@ def layout():
             ], className='explorer-grid'),
         ], className='explorer'),
         html.Section([
-            html.Div([html.H2('Proposed team'), html.P('The starred row is the pending change. Your current team remains unchanged until you apply it.')]),
+            html.Div([html.H2('Proposed team'), html.P('The starred row shows the candidate. Apply the change to save it.')]),
             html.Div(dcc.Graph(id='preview-map', config=CONFIG), className='map-scroll'),
         ], id='proposed-section', className='panel', style={'display': 'none'}),
         html.Details([
-            html.Summary('How to read this tool · data and limitations'),
+            html.Summary('Data, calculations, and limitations'),
             html.Div([
                 html.P('Start with the example team or clear all slots. Select a slot, then a point or name to preview. Compare the matchup changes before applying. Your team is saved in this browser.'),
                 html.P('Matchups multiply the defending entry’s primary and secondary type factors. The modern type chart is applied consistently to all generations. Abilities, items, moves, weather, EVs, IVs, and battle rules are not modeled.'),
@@ -79,5 +74,5 @@ def layout():
                         ' (800 entries, generations 1–6). Type table: ', html.A('PokéAPI', href='https://github.com/PokeAPI/pokeapi/blob/master/data/v2/csv/type_efficacy.csv'), '. Bundled locally; no live API calls.']),
             ], className='guide-content'),
         ], className='guide'),
-        html.Footer([html.Span('SOOHYEUK CHOI · INFORMATION VISUALIZATION'), html.Span('Linked matchup + stat views')]),
+        html.Footer([html.Span('Soohyeuk Choi · Final project')]),
     ])
