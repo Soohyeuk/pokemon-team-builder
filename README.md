@@ -85,4 +85,4 @@ See [VALIDATION.md](VALIDATION.md) for the checks actually performed. CI runs th
 
 Pokémon stats: Alberto Barradas, [Pokémon with stats](https://www.kaggle.com/datasets/abcsds/pokemon), via the mirror documented in `data/SOURCES.md`. Type data: [PokéAPI](https://github.com/PokeAPI/pokeapi). Pokémon names belong to their respective owners; this is an educational visualization.
 
-OpenAI Codex assisted with implementation, tests, styling, documentation, and validation. The heatmap and linked candidate-stat workflow follow Soohyeuk Choi's final-project abstract. Review and understand the submitted code and its limitations.
+GPT-6 Astra medium was used to extend the previous project as a starting point, designing of the website, and ideation of what features may be useful for the user. 
