@@ -17,11 +17,17 @@ def clean_state(state):
     return {'team': normalize(state.get('team')), 'slot': slot, 'preview': preview}
 
 
-def summary_table(team):
+def summary_table(team, proposed=None):
     counts = summarize(team)
+    after = summarize(proposed) if proposed is not None else counts
+
+    def count(t, key):
+        old, new = counts[t][key], after[t][key]
+        return str(old) if old == new else f'{old} → {new}'
+
     return html.Table([
         html.Thead(html.Tr([html.Th('Members')] + [html.Th(t) for t in TYPES])),
-        html.Tbody([html.Tr([html.Th(label)] + [html.Td(counts[t][key], className='count-alert' if key == 'weak' and counts[t][key] >= 3 else '') for t in TYPES])
+        html.Tbody([html.Tr([html.Th(label)] + [html.Td(count(t, key), className='count-alert' if key == 'weak' and counts[t][key] >= 3 else '') for t in TYPES])
                     for key, label in [('weak', 'Weak >1×'), ('resist', 'Resists <1×'), ('immune', 'Immune 0×')]]),
     ], className='summary-table')
 
@@ -67,7 +73,7 @@ def preview_details(team, slot, candidate):
     ], className='comparison-table')
     return [html.Div(target, className='target-label'), html.H3(row['Name'], className='candidate-name'),
             html.P(' / '.join(row['types']) + f' · Generation {row["Generation"]}', className='candidate-meta'),
-            stats, html.H4('How this changes your team'), html.P('Before → After: number of team members, not damage multipliers.', className='small-note'), html.P('Weak: takes extra damage. Resistant: takes reduced damage. Immune: takes no damage.', className='small-note'),
+            stats, html.A('Compare both heatmaps', href='#matchups', className='compare-link'), html.H4('How this changes your team'), html.P('Before → After: number of team members, not damage multipliers.', className='small-note'), html.P('Weak: takes extra damage. Resistant: takes reduced damage. Immune: takes no damage.', className='small-note'),
             change_table if changes else html.P('No type-matchup changes. Compare the base-stat tradeoffs.'),
             html.P('Adding a member changes counts because the team is larger.' if old is None else 'Only changed attack types are listed.', className='small-note')], False, 'Replace member' if old else 'Add to team'
 
@@ -75,8 +81,10 @@ def preview_details(team, slot, candidate):
 def register(app):
     @app.callback(Output('focus', 'value'), Output('filter-type', 'value'), Output('filter-generation', 'value'),
                   Output('min-speed', 'value'), Output('include-legendary', 'value'), Output('safe-only', 'value'),
-                  Input('team-map', 'clickData'), Input('reset-filters', 'n_clicks'), prevent_initial_call=True)
-    def focus_type(click, reset):
+                  Input('team-map', 'clickData'), Input('preview-map', 'clickData'), Input('reset-filters', 'n_clicks'), prevent_initial_call=True)
+    def focus_type(click, preview_click, reset):
+        if ctx.triggered_id == 'preview-map':
+            click = preview_click
         if ctx.triggered_id == 'reset-filters':
             return None, None, None, 0, ['yes'], []
         if click and click.get('points') and click['points'][0].get('x') in TYPES:
@@ -144,7 +152,8 @@ def register(app):
     @app.callback(Output('team-slots', 'children'), Output('team-map', 'figure'), Output('team-summary', 'children'),
                   Output('team-count', 'children'), Output('candidate-chart', 'figure'), Output('candidate-count', 'children'),
                   Output('candidate-picker', 'options'), Output('preview-details', 'children'), Output('apply', 'disabled'),
-                  Output('apply', 'children'), Output('preview-map', 'figure'), Output('proposed-section', 'style'),
+                  Output('apply', 'children'), Output('preview-map', 'figure'), Output('preview-wrap', 'className'),
+                  Output('proposed-section', 'className'), Output('comparison-note', 'children'),
                   Input('state', 'data'), Input('filter-type', 'value'), Input('filter-generation', 'value'),
                   Input('include-legendary', 'value'), Input('min-speed', 'value'), Input('focus', 'value'), Input('safe-only', 'value'))
     def render(raw, type_name, generation, legends, speed, focus, safe):
@@ -155,7 +164,12 @@ def register(app):
             candidate = None
         details, disabled, label = preview_details(team, slot, candidate)
         proposed = propose(team, slot, candidate) if candidate and not disabled else team
-        return (team_cards(team, slot), heatmap(team, focus), summary_table(team), f'{sum(x is not None for x in team)} / 6 members',
+        marked = None if disabled else slot
+        note = ('Select a candidate below to preview the team.' if disabled else
+                f'Slot {slot+1} ★ · {BY_ID[candidate]["Name"]} · Outlined cells show changed matchups.')
+        return (team_cards(team, slot), heatmap(team, focus, marked, proposed),
+                summary_table(team, None if disabled else proposed), f'{sum(x is not None for x in team)} / 6 members',
                 scatter(rows, focus, candidate), f'{len(rows)} candidate' + ('' if len(rows) == 1 else 's'),
                 [{'label': r['Name'] + ' · ' + ' / '.join(r['types']), 'value': r['id']} for r in sorted(rows, key=lambda r: r['Name'])],
-                details, disabled, label, heatmap(proposed, focus, slot), {'display': 'none'} if disabled else {})
+                details, disabled, label, heatmap(proposed, focus, marked, team),
+                'collapsed-map' if disabled else 'expanded-map', 'inactive' if disabled else 'active', note)

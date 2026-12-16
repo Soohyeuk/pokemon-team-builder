@@ -695,3 +695,35 @@ footer { margin-top: 20px; }
   .page-heading h1 { font-size: 27px; }
   .panel { padding: 14px; }
 }
+
+/* Both maps and their totals share one horizontal scroll position. */
+#matchups { scroll-margin-top: 10px; }
+.aligned-maps { min-width: 1250px; }
+.aligned-maps h3 { font-size: 16px; margin: 8px 0 4px; }
+.aligned-maps #proposed-section {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 8px 0 0;
+  border-top: 1px solid var(--line);
+  padding: 6px 0;
+  color: var(--ink);
+}
+.aligned-maps #proposed-section.inactive {
+  background: #eef0ee;
+  padding: 12px;
+  color: #49554e;
+}
+#comparison-note { font-size: 14px; }
+.aligned-maps .summary-table { width: calc(100% - 8px); }
+.aligned-maps .summary-table th:first-child { width: 190px; }
+.aligned-maps .summary-table td { white-space: nowrap; font-size: 14px; }
+.compare-link { display: inline-block; margin-top: 14px; color: #306248; }
+@media(max-width:760px) {
+  .aligned-maps #proposed-section { display:block; }
+  #comparison-note { max-width: 240px; }
+}
+
+/* Preserve Plotly's width measurement while the proposal is collapsed. */
+.collapsed-map { height: 0; overflow: hidden; visibility: hidden; }
+.expanded-map { height: auto; }

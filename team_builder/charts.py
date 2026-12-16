@@ -15,8 +15,9 @@ def base(fig, height):
     return fig
 
 
-def heatmap(team, focus='', preview_slot=None):
-    members = [(i, BY_ID[entry]) for i, entry in enumerate(team) if entry is not None]
+def heatmap(team, focus='', preview_slot=None, comparison=None):
+    members = [(i, BY_ID.get(entry)) for i, entry in enumerate(team)
+               if entry is not None or i == preview_slot]
     if not members:
         fig = base(go.Figure(), 230)
         fig.add_annotation(text='Your team is empty. Choose a candidate to get started.', x=.5, y=.5, xref='paper', yref='paper', showarrow=False)
@@ -27,17 +28,26 @@ def heatmap(team, focus='', preview_slot=None):
     scale = []
     for index, level in enumerate(levels):
         scale.extend([[index / 6, COLORS[level]], [(index + 1) / 6, COLORS[level]]])
-    values = [[multiplier(r, t) for t in TYPES] for _, r in members]
+    values = [[multiplier(r, t) if r else None for t in TYPES] for _, r in members]
     fig = go.Figure(go.Heatmap(
-        x=TYPES, y=[f'{i + 1}. {r["Name"]}' + (' ★' if i == preview_slot else '') for i, r in members],
-        z=[[levels.index(v) for v in row] for row in values], zmin=-.5, zmax=5.5,
-        text=[[LABELS[v] for v in row] for row in values], texttemplate='%{text}', textfont={'size': 12, 'color': '#182925'},
+        x=TYPES, y=[f'{i + 1}. {r["Name"] if r else "Open slot"}' + (' ★' if i == preview_slot else '') for i, r in members],
+        z=[[levels.index(v) if v is not None else None for v in row] for row in values], zmin=-.5, zmax=5.5,
+        text=[[LABELS.get(v, "") for v in row] for row in values], texttemplate='%{text}', textfont={'size': 12, 'color': '#182925'},
         colorscale=scale, showscale=False, xgap=3, ygap=3,
         hovertemplate='%{y}<br>Incoming %{x}: %{text}<extra></extra>'))
-    base(fig, 92 + 42 * len(members))
-    fig.update_layout(margin={'l': 168, 'r': 8, 't': 5, 'b': 68})
-    fig.update_xaxes(side='bottom', tickangle=-45, fixedrange=True, tickfont={'size': 12})
-    fig.update_yaxes(autorange='reversed', fixedrange=True)
+    base(fig, 64 + 30 * len(members))
+    fig.update_layout(margin={'l': 190, 'r': 8, 't': 57, 'b': 5})
+    fig.update_xaxes(side='top', tickangle=-35, automargin=False, fixedrange=True, tickfont={'size': 12})
+    fig.update_yaxes(autorange='reversed', fixedrange=True, automargin=False)
+    if preview_slot is not None and comparison is not None:
+        # Use displayed row position even when earlier team slots are empty.
+        y = next(j for j, (i, _) in enumerate(members) if i == preview_slot)
+        other = BY_ID.get(comparison[preview_slot])
+        for x, attack in enumerate(TYPES):
+            previous = multiplier(other, attack) if other else None
+            if values[y][x] != previous:
+                fig.add_shape(type='rect', x0=x-.47, x1=x+.47, y0=y-.45, y1=y+.45,
+                              line=dict(color='#223e30', width=1.7), layer='above')
     if focus:
         index = TYPES.index(focus)
         fig.add_vrect(x0=index-.48, x1=index+.48, line_width=2, line_color='#306248', fillcolor='rgba(0,0,0,0)')

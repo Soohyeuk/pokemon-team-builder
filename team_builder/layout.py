@@ -27,9 +27,21 @@ def layout():
                                html.P('Columns are incoming attack types. Click a cell to focus the candidate chart on that type.')]),
                       html.Span(id='team-count', className='pill')], className='section-head'),
             html.Div([html.Span([html.I(style={'background': color}), LABELS[value] + (' immune' if value == 0 else '')]) for value, color in COLORS.items()], className='legend'),
-            html.Div(dcc.Graph(id='team-map', config=CONFIG), className='map-scroll'),
-            html.Div(id='team-summary', className='summary-scroll'),
-            html.P('Summary counts are members, not damage multipliers. Resistance excludes immunity.', className='small-note'),
+            html.Div([
+                html.Div([
+                    html.H3('Current team'),
+                    dcc.Graph(id='team-map', config=CONFIG),
+                    html.Div([
+                        html.H3('Proposed team'),
+                        html.Div(id='comparison-note', role='status'),
+                    ], id='proposed-section'),
+                    html.Div(dcc.Graph(id='preview-map', config=CONFIG),
+                             id='preview-wrap', className='collapsed-map'),
+                    html.H3('Team member counts'),
+                    html.Div(id='team-summary'),
+                ], className='aligned-maps'),
+            ], className='map-scroll', id='matchups'),
+            html.P('Arrows show current → proposed counts. Unchanged counts appear once. Resistance excludes immunity.', className='small-note'),
         ], className='panel map-panel'),
         html.Section([
             html.Div([html.H2('Candidates'),
@@ -60,10 +72,6 @@ def layout():
                 ], className='panel preview-panel'),
             ], className='explorer-grid'),
         ], className='explorer'),
-        html.Section([
-            html.Div([html.H2('Proposed team'), html.P('The starred row shows the candidate. Apply the change to save it.')]),
-            html.Div(dcc.Graph(id='preview-map', config=CONFIG), className='map-scroll'),
-        ], id='proposed-section', className='panel', style={'display': 'none'}),
         html.Details([
             html.Summary('Data, calculations, and limitations'),
             html.Div([
